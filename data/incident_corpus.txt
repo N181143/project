@@ -1,0 +1,66 @@
+INC-2023-014 | Coke Oven Battery | Near Miss
+Gas detector in coke oven battery area recorded CO levels rising to 40 ppm during a hot work
+permit for pipe repair. Work was paused after 25 minutes when a supervisor manually noticed
+the reading on a control room screen. No automated alert linked the permit to the gas trend.
+Root cause: no system correlated active permit type with real-time gas trend; detection was
+incidental. Recommendation: implement automated cross-check between permit type and
+gas sensor trend, not just threshold breach.
+
+INC-2022-031 | Confined Space - Duct 4 | Fatality (Reference Case)
+Worker entered Duct 4 for inspection under a valid confined space entry permit. Oxygen
+levels had been trending downward for 40 minutes prior to entry due to nearby purge
+valve activity, but the trend was not visible to the permit issuer at time of authorization.
+Root cause: permit issuance process did not require a live gas trend check within 15
+minutes of entry authorization. Recommendation: mandate real-time gas trend
+verification, not just point-in-time reading, before confined space entry permits are
+activated.
+
+INC-2024-002 | Gas Cleaning Plant | Near Miss
+H2S sensor showed a slow rise over 90 minutes coinciding with a shift changeover. The
+outgoing shift supervisor verbally mentioned the trend to the incoming supervisor but it was
+not logged in the digital handover system. Incoming crew proceeded with scheduled
+maintenance in the area. Levels normalized before escalation, but investigation found the
+gap in shift handover documentation as the key failure. Recommendation: any zone with an
+active gas trend deviation should carry an automatic flag into the shift handover log.
+
+INC-2021-009 | Blast Furnace Yard | Near Miss
+Hot work permit issued for welding repair on a platform 12 meters from an active electrical
+isolation zone. No system flagged the proximity or the combination. A visiting safety officer
+identified the conflict during a routine walk-through and had both permits amended.
+Recommendation: any two safety-critical permit types issued within the same or adjacent
+zones within a defined time window should trigger an automated review, not rely on chance
+walkthroughs.
+
+INC-2020-018 | Effluent Treatment | Minor Injury
+A worker experienced mild respiratory irritation attributed to elevated ambient CH4 near a
+treatment tank during scheduled maintenance. Investigation found readings had exceeded
+70% of the alarm threshold for over an hour without triggering escalation, since the
+sensor was configured to alarm only at 100% threshold breach. Recommendation: introduce
+a secondary "approaching threshold" tier (e.g., 70%) that triggers heightened monitoring
+rather than waiting for full alarm.
+
+INC-2019-027 | Sinter Plant | Near Miss
+Excavation permit for underground cable work was issued in a zone where a separate crew
+held an active confined-space-adjacent hot work permit. The two crews were unaware of
+each other's presence until a foreman crossed paths on site. No centralized permit register
+was cross-checked at issuance. Recommendation: centralize the permit register and run
+automated zone-overlap and permit-type-combination checks at time of issuance, not
+after the fact.
+
+REG-OISD-105 | OISD Guideline Extract | Confined Space Entry
+Confined space entry into any vessel, duct, or enclosed area classified as a hazardous
+zone requires: (1) atmosphere testing within 15 minutes prior to entry, (2) continuous
+monitoring during occupancy, (3) a standby attendant with communication access, and (4)
+immediate suspension of entry if any monitored parameter trends toward the alarm
+threshold, even before the threshold is breached.
+
+REG-FACTORYACT-Sec-87 | Factory Act Extract | Hazardous Process Notification
+Occupiers of factories carrying on hazardous processes are required to maintain systems
+for the detection of the presence or discharge of hazardous substances at a rate consistent
+with the hazard, and to ensure information is communicated to workers exposed to the
+risk without delay.
+
+REG-DGMS-Circular-12 | DGMS Circular Extract | Permit-to-Work Systems
+All permit-to-work systems for hazardous operations must include a documented check
+against other concurrently active permits in the same or adjacent work areas, to identify
+potentially conflicting or compounding hazardous conditions before work commences.

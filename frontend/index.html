@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Zero-Harm | Industrial Safety Intelligence</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0d10;
+    --panel: #12171c;
+    --panel-border: #1f2830;
+    --steel: #5c7a8c;
+    --amber: #d99a3b;
+    --red: #d9484b;
+    --green: #4caf7d;
+    --text: #d7dee2;
+    --text-dim: #7c8a92;
+    --grid-line: #182027;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:'IBM Plex Sans', sans-serif;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  header{
+    padding:18px 28px; border-bottom:1px solid var(--panel-border);
+    display:flex; align-items:baseline; justify-content:space-between;
+    background:linear-gradient(180deg, rgba(18,23,28,0.9), rgba(18,23,28,0.4));
+  }
+  header h1{
+    font-family:'IBM Plex Mono', monospace; font-size:16px; letter-spacing:2px;
+    margin:0; color:var(--text); text-transform:uppercase;
+  }
+  header h1 span{color:var(--amber);}
+  .subtitle{font-size:11px; color:var(--text-dim); letter-spacing:1px; margin-top:4px;}
+  .status{font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--text-dim); text-align:right;}
+  .status .dot{display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--green); margin-right:6px; box-shadow:0 0 8px var(--green);}
+
+  .grid{
+    display:grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    grid-template-rows: auto auto;
+    gap:1px; background:var(--panel-border);
+    padding:1px;
+  }
+  .panel{background:var(--panel); padding:18px 20px;}
+  .panel h2{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:1.5px;
+    text-transform:uppercase; color:var(--steel); margin:0 0 14px 0;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .panel h2 .count{color:var(--amber); font-weight:600;}
+
+  #map-panel{grid-row: 1 / 3;}
+  svg#plantmap{width:100%; height:auto; display:block;}
+  .zone-rect{stroke:var(--panel-border); stroke-width:1.5; transition:fill 0.6s ease;}
+  .zone-label{font-family:'IBM Plex Mono', monospace; font-size:9.5px; fill:var(--text); text-transform:uppercase; letter-spacing:0.5px;}
+  .zone-sub{font-family:'IBM Plex Mono', monospace; font-size:8px; fill:var(--text-dim);}
+  .worker-dot{fill:#e8edf0; stroke:#0a0d10; stroke-width:0.8;}
+  .legend{display:flex; gap:16px; margin-top:12px; font-family:'IBM Plex Mono', monospace; font-size:10px; color:var(--text-dim);}
+  .legend .sw{display:inline-block; width:9px; height:9px; margin-right:5px; vertical-align:middle;}
+
+  .event-list{display:flex; flex-direction:column; gap:8px; max-height:260px; overflow-y:auto;}
+  .event{
+    border-left:3px solid var(--steel); background:rgba(255,255,255,0.02);
+    padding:9px 12px; font-size:12px;
+  }
+  .event.CRITICAL{border-color:var(--red); background:rgba(217,72,75,0.08);}
+  .event.ELEVATED{border-color:var(--amber); background:rgba(217,154,59,0.07);}
+  .event.WATCH{border-color:var(--steel);}
+  .event-top{display:flex; justify-content:space-between; font-family:'IBM Plex Mono', monospace; font-size:10.5px;}
+  .event-top .sev{font-weight:700; letter-spacing:1px;}
+  .event.CRITICAL .sev{color:var(--red);}
+  .event.ELEVATED .sev{color:var(--amber);}
+  .event.WATCH .sev{color:var(--steel);}
+  .event-zone{color:var(--text); font-weight:600; margin-top:3px;}
+  .event-signals{color:var(--text-dim); font-size:11px; margin-top:4px; line-height:1.5;}
+  .event-action{margin-top:6px; font-size:11px; color:var(--text);}
+  .event-action b{color:var(--amber);}
+
+  .conflict{border-left:3px solid var(--red); padding:8px 12px; font-size:12px; margin-bottom:8px; background:rgba(217,72,75,0.06);}
+  .conflict b{color:var(--red);}
+
+  .searchbox{display:flex; gap:8px; margin-bottom:12px;}
+  .searchbox input{
+    flex:1; background:var(--bg); border:1px solid var(--panel-border); color:var(--text);
+    padding:8px 10px; font-family:'IBM Plex Mono', monospace; font-size:12px; border-radius:2px;
+  }
+  .searchbox button{
+    background:var(--steel); color:#0a0d10; border:none; padding:8px 14px;
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:1px; cursor:pointer;
+    border-radius:2px; font-weight:600;
+  }
+  .searchbox button:hover{background:#7396a8;}
+  .rag-result{border-bottom:1px solid var(--panel-border); padding:10px 0; font-size:11.5px;}
+  .rag-result:last-child{border-bottom:none;}
+  .rag-source{font-family:'IBM Plex Mono', monospace; color:var(--amber); font-size:10.5px; letter-spacing:0.5px;}
+  .rag-relevance{color:var(--text-dim); float:right;}
+  .rag-excerpt{color:var(--text-dim); margin-top:4px; white-space:pre-line; line-height:1.5;}
+
+  .emlog{font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--text-dim); display:flex; flex-direction:column; gap:6px;}
+  .emlog .line{border-left:2px solid var(--red); padding-left:8px;}
+  .empty{color:var(--text-dim); font-size:11.5px; font-style:italic;}
+  ::-webkit-scrollbar{width:6px;} ::-webkit-scrollbar-thumb{background:var(--panel-border);}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>ZERO<span>-</span>HARM <span>//</span> Industrial Safety Intelligence</h1>
+    <div class="subtitle">Compound Risk Detection · Geospatial Situational Awareness · Permit Intelligence · Incident RAG</div>
+  </div>
+  <div class="status" id="status"><span class="dot"></span>LIVE — last refresh <span id="ts">—</span></div>
+</header>
+
+<div class="grid">
+  <div class="panel" id="map-panel">
+    <h2>Geospatial Safety Heatmap <span class="count" id="worker-count"></span></h2>
+    <svg id="plantmap" viewBox="0 0 520 460" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--red)"></span>High risk</span>
+      <span><span class="sw" style="background:var(--amber)"></span>Elevated</span>
+      <span><span class="sw" style="background:#26313a"></span>Nominal</span>
+      <span><span class="sw" style="background:#e8edf0; border-radius:50%"></span>Worker</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Compound Risk Events <span class="count" id="event-count">0</span></h2>
+    <div class="event-list" id="events"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Permit Conflicts <span class="count" id="conflict-count">0</span></h2>
+    <div id="conflicts"></div>
+    <h2 style="margin-top:18px;">Emergency Response Log</h2>
+    <div class="emlog" id="emlog"></div>
+  </div>
+</div>
+
+<div class="panel" style="margin:1px; background:var(--panel);">
+  <h2>Incident Pattern Intelligence — Query Historical Near-Misses &amp; Regulatory Guidance (OISD / Factory Act / DGMS)</h2>
+  <div class="searchbox">
+    <input id="rag-input" placeholder="e.g. confined space entry gas trend before authorization" />
+    <button onclick="runSearch()">SEARCH</button>
+  </div>
+  <div id="rag-results"></div>
+</div>
+
+<script>
+const API_BASE = window.API_BASE || "http://localhost:8000";
+
+const ZONE_LEVEL_COLOR = {high: "#3a1418", medium: "#3a2c14", low: "#141c22"};
+const ZONE_STROKE_COLOR = {high: "var(--red)", medium: "var(--amber)", low: "#26313a"};
+
+let ZONES = [];
+
+async function fetchZones(){
+  const res = await fetch(`${API_BASE}/api/zones`);
+  ZONES = await res.json();
+}
+
+function drawMap(heatmap, workerLocations){
+  const svg = document.getElementById('plantmap');
+  svg.innerHTML = "";
+  const ns = "http://www.w3.org/2000/svg";
+  ZONES.forEach(z => {
+    const level = (heatmap[z.id] || {}).level || "low";
+    const rect = document.createElementNS(ns, "rect");
+    rect.setAttribute("class", "zone-rect");
+    rect.setAttribute("x", z.x - 55);
+    rect.setAttribute("y", z.y - 35);
+    rect.setAttribute("width", 110);
+    rect.setAttribute("height", 70);
+    rect.setAttribute("rx", 4);
+    rect.setAttribute("fill", level === "high" ? "#3a1418" : level === "medium" ? "#3a2c14" : "#141c22");
+    rect.setAttribute("stroke", level === "high" ? "#d9484b" : level === "medium" ? "#d99a3b" : "#26313a");
+    svg.appendChild(rect);
+
+    const label = document.createElementNS(ns, "text");
+    label.setAttribute("class", "zone-label");
+    label.setAttribute("x", z.x);
+    label.setAttribute("y", z.y - 8);
+    label.setAttribute("text-anchor", "middle");
+    label.textContent = z.name;
+    svg.appendChild(label);
+
+    const sub = document.createElementNS(ns, "text");
+    sub.setAttribute("class", "zone-sub");
+    sub.setAttribute("x", z.x);
+    sub.setAttribute("y", z.y + 6);
+    sub.setAttribute("text-anchor", "middle");
+    sub.textContent = `${z.hazard_class.toUpperCase()} HAZARD CLASS`;
+    svg.appendChild(sub);
+
+    const sub2 = document.createElementNS(ns, "text");
+    sub2.setAttribute("class", "zone-sub");
+    sub2.setAttribute("x", z.x);
+    sub2.setAttribute("y", z.y + 18);
+    sub2.setAttribute("text-anchor", "middle");
+    sub2.setAttribute("fill", level === "high" ? "#d9484b" : level === "medium" ? "#d99a3b" : "#4caf7d");
+    sub2.textContent = level.toUpperCase();
+    svg.appendChild(sub2);
+  });
+
+  workerLocations.forEach(w => {
+    const dot = document.createElementNS(ns, "circle");
+    dot.setAttribute("class", "worker-dot");
+    dot.setAttribute("cx", w.x);
+    dot.setAttribute("cy", w.y);
+    dot.setAttribute("r", 3);
+    svg.appendChild(dot);
+  });
+}
+
+function renderEvents(events){
+  document.getElementById('event-count').textContent = events.length;
+  const container = document.getElementById('events');
+  if(events.length === 0){
+    container.innerHTML = '<div class="empty">No compound risk conditions detected this cycle.</div>';
+    return;
+  }
+  container.innerHTML = events.map(e => `
+    <div class="event ${e.severity}">
+      <div class="event-top"><span class="sev">${e.severity}</span><span>score ${e.score}/100</span></div>
+      <div class="event-zone">${e.zone_name} — ${e.permit_type} (${e.permit_id}) · ${e.worker}</div>
+      <div class="event-signals">${e.signals.map(s => '• ' + s).join('<br>')}</div>
+      <div class="event-action"><b>Action:</b> ${e.recommended_action}</div>
+    </div>
+  `).join("");
+}
+
+function renderConflicts(conflicts){
+  document.getElementById('conflict-count').textContent = conflicts.length;
+  const container = document.getElementById('conflicts');
+  if(conflicts.length === 0){
+    container.innerHTML = '<div class="empty">No conflicting concurrent permits detected.</div>';
+    return;
+  }
+  container.innerHTML = conflicts.map(c => `
+    <div class="conflict">
+      <b>${c.zone_name}</b> — permits ${c.permits.join(', ')}<br>${c.reason}
+    </div>
+  `).join("");
+}
+
+function renderEmLog(log){
+  const container = document.getElementById('emlog');
+  if(!log || log.length === 0){
+    container.innerHTML = '<div class="empty">No emergency-level triggers this session.</div>';
+    return;
+  }
+  container.innerHTML = log.slice().reverse().map(l => `
+    <div class="line">${l.timestamp.slice(11,19)} UTC — ${l.zone_name} (${l.permit_id})<br>→ ${l.action_taken}</div>
+  `).join("");
+}
+
+async function refresh(){
+  if(ZONES.length === 0) await fetchZones();
+  const res = await fetch(`${API_BASE}/api/snapshot`);
+  const data = await res.json();
+  document.getElementById('ts').textContent = new Date(data.generated_at + 'Z').toLocaleTimeString();
+  document.getElementById('worker-count').textContent = data.worker_locations.length + ' on site';
+  drawMap(data.heatmap, data.worker_locations);
+  renderEvents(data.risk_events);
+  renderConflicts(data.permit_conflicts);
+  renderEmLog(data.emergency_log);
+}
+
+async function runSearch(){
+  const q = document.getElementById('rag-input').value.trim();
+  if(!q) return;
+  const res = await fetch(`${API_BASE}/api/incidents/search`, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({query: q, top_k: 3})
+  });
+  const data = await res.json();
+  const container = document.getElementById('rag-results');
+  if(data.results.length === 0){
+    container.innerHTML = '<div class="empty">No matching precedent found in corpus.</div>';
+    return;
+  }
+  container.innerHTML = data.results.map(r => `
+    <div class="rag-result">
+      <span class="rag-source">${r.source_id} · ${r.location} · ${r.category}</span>
+      <span class="rag-relevance">relevance ${r.relevance}</span>
+      <div class="rag-excerpt">${r.excerpt}</div>
+    </div>
+  `).join("");
+}
+
+document.getElementById('rag-input').addEventListener('keydown', e => { if(e.key === 'Enter') runSearch(); });
+
+refresh();
+setInterval(refresh, 8000);
+</script>
+</body>
+</html>
